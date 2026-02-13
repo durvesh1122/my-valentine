@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Valentine Trap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap');
+        
+        body {
+            background: radial-gradient(circle, #fff5f5 0%, #fed7e2 100%);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        #valentine-card {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            z-index: 50;
+            transition: transform 0.1s ease-out;
+            background: white;
+            padding: 12px 12px 35px 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 1px solid #fee2e2;
+        }
+
+        #valentine-card:active {
+            cursor: grabbing;
+            transform: scale(1.05) rotate(-2deg);
+        }
+
+        #trap-container {
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+        }
+
+        #trap-container.active {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 30px rgba(236, 72, 153, 0.4));
+        }
+
+        .trap-img {
+            width: 320px;
+            height: auto;
+            border-radius: 20px;
+        }
+
+        /* Celebration Items */
+        .celebration-item {
+            position: fixed;
+            pointer-events: none;
+            z-index: 200; 
+        }
+
+        .float-up {
+            animation: float-up-anim 3s ease-out forwards;
+        }
+
+        @keyframes float-up-anim {
+            0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tw-x)), calc(-50% - 400px)) scale(0.5) rotate(360deg); opacity: 0; }
+        }
+
+        .balloon {
+            animation: balloon-float 7s linear forwards;
+        }
+
+        @keyframes balloon-float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            25% { transform: translateY(-30vh) translateX(30px) rotate(5deg); }
+            50% { transform: translateY(-60vh) translateX(-30px) rotate(-5deg); }
+            75% { transform: translateY(-90vh) translateX(30px) rotate(5deg); }
+            100% { transform: translateY(-130vh) translateX(0) rotate(0deg); opacity: 0; }
+        }
+
+        .confetti {
+            width: 12px;
+            height: 12px;
+            animation: confetti-fall 4s cubic-bezier(0.1, 0.5, 0.5, 1) forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tw-x)), calc(-50% + var(--tw-y))) rotate(720deg); opacity: 0; }
+        }
+
+        /* Random Scatting Photos */
+        .scatter-photo {
+            position: fixed;
+            z-index: 150;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .scatter-photo.visible {
+            opacity: 1;
+            transform: scale(1) rotate(var(--rot));
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(8px);
+            opacity: 0.4;
+            animation: rise 2s ease-out forwards;
+        }
+
+        @keyframes rise {
+            to { transform: translateY(-100px) scale(2); opacity: 0; }
+        }
+
+        .snap-animation {
+            animation: snap 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes snap {
+            0% { transform: scale(1.05); }
+            100% { transform: scale(0) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fixed inset-0 pointer-events-none opacity-20">
+        <div class="absolute top-10 left-10 text-pink-300 text-4xl">❤️</div>
+        <div class="absolute bottom-20 right-10 text-pink-300 text-6xl">💖</div>
+        <div class="absolute top-1/2 right-20 text-pink-200 text-3xl">✨</div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="relative w-full h-full flex flex-col items-center justify-center p-4">
+        <h1 id="hint-text" class="text-pink-600 cursive text-3xl md:text-5xl mb-12 text-center drop-shadow-sm">
+            Drag her to the trap... 💨✨
+        </h1>
+
+        <div id="trap-container" class="relative mb-32 flex flex-col items-center">
+            <img src="trap.png" alt="The Vape Trap" class="trap-img">
+            <p class="text-pink-400 font-bold text-sm mt-4 uppercase tracking-widest bg-white/50 px-4 py-1 rounded-full">The Sweetest Trap</p>
+        </div>
+
+        <div id="valentine-card" class="absolute w-44 h-60 md:w-52 md:h-72 shadow-2xl rounded-sm" style="top: 70%; left: 50%; transform: translateX(-50%) rotate(-3deg);">
+            <div class="w-full h-[85%] bg-pink-50 overflow-hidden border border-gray-100">
+                <img src="1.jpeg" alt="My Valentine" class="w-full h-full object-cover">
+            </div>
+            <div class="w-full h-[15%] flex items-center justify-center">
+                <p class="cursive text-pink-600 text-xl md:text-2xl">My Valentine ❤️</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Photos Layer -->
+    <div id="photo-scatter-layer" class="fixed inset-0 pointer-events-none z-[150]"></div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 z-[250] hidden items-center justify-center p-4 bg-white/30 backdrop-blur-sm">
+        <div class="bg-white border-4 border-pink-400 p-8 rounded-[3rem] text-center max-w-xs md:max-w-sm w-full shadow-[0_20px_60px_rgba(236,72,153,0.5)]">
+            <div class="text-6xl mb-4 animate-bounce">💘</div>
+            <h2 class="text-4xl cursive text-pink-600 mb-2">GOTCHA!</h2>
+            <p class="text-xl text-pink-500 mb-4 font-semibold">You're officially trapped!</p>
+            <p class="text-gray-600 italic">"No escaping now... You are my Valentine! Ab you are mine"</p>
+            <div class="mt-6 flex justify-center gap-4 text-3xl">
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('valentine-card');
+        const trapContainer = document.getElementById('trap-container');
+        const modal = document.getElementById('success-modal');
+        const hintText = document.getElementById('hint-text');
+        const scatterLayer = document.getElementById('photo-scatter-layer');
+        
+        // --- IMAGE CONFIGURATION ---
+        // Change these filenames to match your uploaded images!
+        const mainCardImage = "WhatsApp Image 2026-02-13 at 12.50.14 AM (3).jpeg";
+        
+        const galleryImages = [
+            "2.jpeg", // Image 1 (Top Left)
+            "3.jpeg", // Image 2 (Top Right)
+            "4.jpeg", // Image 3 (Bottom Left)
+            "5.jpeg"  // Image 4 (Bottom Right)
+        ];
+        // ---------------------------
+
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        function handleStart(e) {
+            isDragging = true;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const rect = card.getBoundingClientRect();
+            offsetX = clientX - (rect.left + rect.width / 2);
+            offsetY = clientY - (rect.top + rect.height / 2);
+            card.style.transition = 'none';
+        }
+
+        function handleMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            card.style.left = `${clientX - offsetX}px`;
+            card.style.top = `${clientY - offsetY}px`;
+            checkCollision();
+        }
+
+        function handleEnd() {
+            isDragging = false;
+            card.style.transition = 'all 0.3s ease-out';
+        }
+
+        function checkCollision() {
+            const cardRect = card.getBoundingClientRect();
+            const trapRect = trapContainer.getBoundingClientRect();
+            const dx = (cardRect.left + cardRect.width / 2) - (trapRect.left + trapRect.width / 2);
+            const dy = (cardRect.top + cardRect.height / 2) - (trapRect.top + trapRect.height / 2);
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 180) {
+                trapContainer.classList.add('active');
+            } else {
+                trapContainer.classList.remove('active');
+            }
+
+            if (distance < 80 && !modal.classList.contains('active-state')) {
+                modal.classList.add('active-state');
+                triggerCelebration();
+            }
+        }
+
+        function triggerCelebration() {
+            isDragging = false;
+            card.classList.add('snap-animation');
+            hintText.style.opacity = '0';
+            
+            setTimeout(() => {
+                modal.style.display = 'flex';
+                
+                // 1. Scatter the 4 unique photos from the galleryImages array
+                for(let i = 0; i < 4; i++) {
+                    createScatterPhoto(i, galleryImages[i]);
+                }
+
+                // 2. Confetti Burst
+                for(let i = 0; i < 80; i++) {
+                    setTimeout(createCelebrationItem, i * 15);
+                }
+
+                // 3. Balloon Release
+                for(let i = 0; i < 15; i++) {
+                    setTimeout(createBalloon, i * 300);
+                }
+            }, 300);
+        }
+
+        function createScatterPhoto(index, imgSrc) {
+            const imgContainer = document.createElement('div');
+            imgContainer.className = 'scatter-photo';
+            
+            const positions = [
+                { top: '12%', left: '8%', rot: '-12deg' },
+                { top: '12%', left: '72%', rot: '15deg' },
+                { top: '62%', left: '5%', rot: '8deg' },
+                { top: '62%', left: '75%', rot: '-10deg' }
+            ];
+            
+            const pos = positions[index];
+            imgContainer.style.top = pos.top;
+            imgContainer.style.left = pos.left;
+            imgContainer.style.setProperty('--rot', pos.rot);
+            
+            const size = window.innerWidth < 768 ? '130px' : '220px';
+            imgContainer.style.width = size;
+            
+            imgContainer.innerHTML = `
+                <div class="w-full aspect-[3/4] overflow-hidden rounded">
+                    <img src="${imgSrc}" class="w-full h-full object-cover">
+                </div>
+            `;
+            
+            scatterLayer.appendChild(imgContainer);
+            setTimeout(() => imgContainer.classList.add('visible'), 150 * index);
+        }
+
+        function createCelebrationItem() {
+            const isConfetti = Math.random() > 0.4;
+            const el = document.createElement('div');
+            el.className = 'celebration-item ' + (isConfetti ? 'confetti' : 'float-up text-3xl');
+            el.style.left = '50%';
+            el.style.top = '50%';
+            el.style.setProperty('--tw-x', (Math.random() * 800 - 400) + 'px');
+            
+            if (isConfetti) {
+                const colors = ['#f472b6', '#ec4899', '#fce7f3', '#ffffff', '#fb7185', '#ffd1dc'];
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.setProperty('--tw-y', (Math.random() * 800 - 400) + 'px');
+            } else {
+                const items = ['💖', '💨', '💕', '✨', '❤️'];
+                el.innerHTML = items[Math.floor(Math.random() * items.length)];
+            }
+            
+            el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            balloon.className = 'celebration-item balloon text-6xl';
+            const items = ['🎈', '💖', '🎈', '💝', '🌸'];
+            balloon.innerHTML = items[Math.floor(Math.random() * items.length)];
+            balloon.style.left = Math.random() * 90 + 'vw';
+            balloon.style.top = '110vh'; 
+            balloon.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            document.body.appendChild(balloon);
+            setTimeout(() => balloon.remove(), 8000);
+        }
+
+        function ambientSmoke() {
+            if (modal.style.display === 'flex') return;
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+            const size = Math.random() * 40 + 30;
+            cloud.style.width = size + 'px';
+            cloud.style.height = size + 'px';
+            const rect = trapContainer.getBoundingClientRect();
+            cloud.style.left = (rect.left + rect.width / 2 - size / 2) + 'px';
+            cloud.style.top = (rect.top + 50) + 'px';
+            document.body.appendChild(cloud);
+            setTimeout(() => cloud.remove(), 2000);
+        }
+
+        card.addEventListener('mousedown', handleStart);
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+        card.addEventListener('touchstart', handleStart);
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+        setInterval(ambientSmoke, 1200);
+    </script>
+</body>
+</html>
